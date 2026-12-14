@@ -1,0 +1,25 @@
+
+name: Build PostgreSQL Docker Image
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download official PostgreSQL image
+        run: |
+          docker pull postgres:17-alpine
+          docker save postgres:17-alpine -o postgres17.tar
+
+      - name: Compress image
+        run: gzip -1 postgres17.tar
+
+      - name: Upload image artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: postgres17-image
+          path: postgres17.tar.gz
+          compression-level: 0
+          retention-days: 7
